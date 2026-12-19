@@ -1,2 +1,28 @@
-# java-console-games
-A hands-on Java game lab featuring 50 terminal-based games for coding practice and fun
+<!--
+=============================================================================
+파일명: README.md
+경로: README.md
+목적: LUDUS의 목적과 현재 개발 상태를 안내함
+작성자: AI전략팀
+작성일: 2026-12-20
+수정일: 2026-12-20
+=============================================================================
+-->
+
+# LUDUS · algo-play
+
+## Agent
+
+- Owner = 알고리즘 자체가 핵심 플레이 메커닉인 전략·퍼즐·시뮬레이션 게임
+- I/O = 시드·규칙 버전과 파라미터·순서가 있는 플레이어/에이전트 선택 → 시뮬레이션 상태·리플레이 로그·알고리즘 시각화·성능/밸런스 지표
+- Stack = TypeScript/React 보드·탐색 시각화(Canvas·WebGL) · Rust/WASM 결정론적 규칙·탐색·시뮬레이션 · Python 에이전트·밸런스 실험(선택)
+- State = 계획·기본 구조 단계 · 게임·시뮬레이션 미구현
+- Registration = Layer 4
+- Start = 실행 명령 없음
+- Verify = 공통 개발 환경에서 `kproject show LUDUS`로 등록 정보만 확인함
+
+## Human
+
+예를 들어 플레이어가 다리 하나를 놓으면 이동 경로와 병목이 어떻게 바뀌는지 살펴보고 더 나은 위치를 찾는 게임을 구상함
+
+[규칙](AGENTS.md) · [목표](GOAL.md) · [스킬](SKILLS.md) · [로고 원본](assets/brand/ludus.svg)
