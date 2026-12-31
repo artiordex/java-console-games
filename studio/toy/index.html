@@ -1,0 +1,136 @@
+<!doctype html>
+<!-- studio/toy/index.html · 내 낙서가 사는 책 · 2026-12-27 -->
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fff4dc">
+  <title>내 낙서가 사는 책 · LUDUS</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div class="desk" aria-hidden="true"></div>
+  <p id="opening" role="status">친구첩을 펼치고 있어…</p>
+  <main inert hidden>
+    <header>
+      <h1 aria-label="내 낙서가 사는 책"></h1>
+      <div class="extras">
+        <button id="explore" aria-haspopup="dialog" hidden></button>
+        <button id="journey" aria-haspopup="dialog"></button>
+        <button id="album" aria-haspopup="dialog"></button>
+        <button id="sound" aria-label="효과음" aria-pressed="false"></button>
+        <button id="guide" aria-label="놀이 방법" aria-haspopup="dialog"></button>
+      </div>
+    </header>
+    <div id="pending-tales" hidden><button type="button" id="review-drafts" aria-haspopup="dialog"></button></div>
+    <div id="visitor" hidden><span>빌려서 놀기 · 저장하지 않아</span><button id="return-owner">돌려주기</button></div>
+    <section id="book" aria-label="펼친 그림책">
+      <div class="pages">
+        <div id="stage">
+          <div id="scene" aria-hidden="true"></div>
+          <div class="gutter"></div>
+          <div id="flip" aria-hidden="true" hidden></div>
+          <div id="room"></div>
+          <svg id="path" aria-hidden="true" viewBox="0 0 1200 660" preserveAspectRatio="none">
+            <polyline fill="none" stroke="#a45a31" stroke-width="11" opacity=".24" stroke-linecap="round" stroke-dasharray="1 23"/>
+            <polyline fill="none" stroke="#fffdea" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 23"/>
+          </svg>
+          <div id="effects" aria-hidden="true"></div>
+          <div id="pals"></div>
+          <button id="friend" class="actor" aria-label="귤이" aria-describedby="howto" aria-keyshortcuts="Shift+Enter"><span></span></button>
+          <div id="covers" hidden></div>
+          <div id="words" role="status" hidden></div>
+          <button id="turn"></button>
+        </div>
+      </div>
+    </section>
+    <nav id="tools" aria-label="놀이">
+      <button id="draw" aria-haspopup="dialog"></button>
+      <button id="care" aria-expanded="false" aria-controls="nurture"></button>
+      <button id="dance"></button>
+      <button id="steps" aria-haspopup="dialog" hidden></button>
+      <button id="hide"></button>
+    </nav>
+    <div id="nurture" role="group" aria-label="친구 돌보기" hidden>
+      <button data-care="snack"></button>
+      <button data-care="hug"></button>
+      <button data-care="play"></button>
+      <button id="cancel-care" aria-label="돌보기 닫기"></button>
+    </div>
+    <div id="memory" role="group" aria-label="새로 해 본 춤" hidden>
+      <button id="keep"></button>
+      <button id="again"></button>
+      <button id="revise" aria-haspopup="dialog" hidden></button>
+      <button id="move"></button>
+    </div>
+    <div id="peek" hidden>
+      <strong role="status"></strong>
+      <button id="finish"></button>
+    </div>
+    <div id="undo-bar" role="status" hidden>
+      <span>친구를 지웠어.</span><button id="undo-remove">되돌리기</button>
+    </div>
+    <div id="save-status" role="status" hidden>친구첩에 기억하는 중…</div>
+    <div id="warning" role="alert" hidden><span></span><button id="retry-save">다시 저장</button><button id="reopen-book">다시 열기</button></div>
+  </main>
+  <dialog id="help" aria-labelledby="guide-title">
+    <form method="dialog">
+      <h2 id="guide-title">우리 같이 놀자!</h2>
+      <button class="close" aria-label="닫기" autofocus></button>
+      <ol id="howto">
+        <li><div><b>친구를 그려 봐.</b> 친구첩에는 백 마리까지, 한 장에는 다섯 마리씩 모여.</div></li>
+        <li><div><b>친구를 돌봐 줘.</b> 간식을 주고, 안고, 놀아 주면 자라. 어떤 모습이 될까?</div></li>
+        <li><div><b>친구를 잡고 움직여 봐.</b> 마음에 들면 ‘기억해’를 눌러 줘.
+          <button id="compose" type="button" aria-haspopup="dialog">화살표로 춤 만들기</button></div></li>
+        <li><div><b>책장을 넘겨 봐.</b> 다른 방에서도 친구를 톡 누르면 춤을 춰.</div></li>
+        <li><div><b>숨바꼭질을 해 봐.</b> 살짝 보이는 친구를 찾아서 이불을 들춰 봐.</div></li>
+      </ol>
+      <p id="guide-book"><b>‘탐험’을 눌러 봐.</b> 친구와 섬을 돌며 찾은 그림이 이 창의 탐험 수첩에 모여. 그림 하나를 골라 새 동화를 만들어 봐.</p>
+      <p><b>‘내 책’을 열어 봐.</b> ‘내 동화’에서 쪽마다 친구의 모습과 동작을 골라 봐. 짝꿍 말까지 쓰면 두 친구가 번갈아 말해. 그림을 톡 누르거나 옆으로 밀어 볼까?</p>
+      <details>
+        <summary>다른 방법으로 놀기</summary>
+        <p>친구를 옮기려면 빈 곳을 톡 짚어 봐. 키보드로는 친구를 고르고 방향키로 옮길 수 있어. Enter를 누르면 춤을 춰. 책장 모서리는 끌거나 한 번 누르면 돼.</p>
+        <p>친구를 고르고 Shift와 Enter를 같이 누르면 춤 만들기가 열려. 방향키로 춤을 만들고 Backspace로 한 칸씩 지워 봐.</p>
+        <p>친구마다 자기 춤이 있어. 여러 친구가 있을 때는 함께 춤출 수도 있어.</p>
+        <p>그림의 모양과 색에 따라 다르게 자라. 돌봄을 바꿔 가며 두 번, 다섯 번 해 주면 모습이 달라져. 며칠 쉬어도 괜찮아!</p>
+        <p id="guide-save">그림과 기억한 춤은 이 브라우저에만 남아. 같은 곳에서 다시 열어 봐.</p>
+      </details>
+      <details id="owner-tools">
+        <summary>친구에게 빌려주기와 복구</summary>
+        <button type="button" id="open-tales" aria-haspopup="dialog">내 동화 책장</button>
+        <p>지금 고른 친구 한 마리와 놀 수 있어. 이름과 친구첩은 보이지 않고, 빌려준 동안의 놀이는 저장되지 않아. 같은 기기에서 잠깐씩 번갈아 놀 때 써 봐.</p>
+        <p role="alert" id="lend-error" hidden>이 창에서는 빌리기 표시를 남길 수 없어. 어른과 함께 저장 공간을 확인해 줘.</p>
+        <button id="lend" type="button">이 친구만 빌려주기</button>
+        <div id="share-tale" hidden>
+          <p>제목과 갈림길, 두 친구가 하는 말도 보여 줄까? 동화에 찍은 짝꿍 그림도 보이고 붙여 둔 길을 풀 수 있어. 원래 책은 바뀌지 않아.</p>
+          <button id="lend-tale" type="button">이 친구와 동화 빌려주기</button>
+        </div>
+        <button id="lend-trail" type="button" hidden>이 친구와 내가 만든 길 빌려주기</button>
+        <p>이 브라우저가 큰 친구첩 저장을 지원할 때 마지막에 지운 친구 한 마리를 보관해. 다음 친구를 지우면 바뀌어.</p>
+        <button id="restore-last" type="button" hidden>마지막에 지운 친구 복원</button>
+        <div id="orphan-drafts"></div>
+      </details>
+      <button id="play">놀러 가자!</button>
+    </form>
+  </dialog>
+  <dialog id="save-dialog" aria-labelledby="save-prompt" aria-describedby="save-detail">
+    <div id="save-portrait"></div>
+    <h2 id="save-prompt"></h2><p id="save-detail"></p><p id="save-feedback" role="alert"></p>
+    <div><button id="save-cancel" autofocus>취소</button>
+      <button id="merge-changes" hidden>두 창의 변경 합치기</button>
+      <button id="rescue-changes" hidden>새 친구로 복사</button>
+      <button id="rescue-tale" hidden>동화 보관하기</button>
+      <button id="restore-confirm" hidden>친구 데려오기</button>
+      <button id="discard-changes" hidden>이 창의 변경 버리기</button>
+    </div>
+  </dialog>
+  <dialog id="return-dialog" aria-labelledby="return-title">
+    <h2 id="return-title">친구를 돌려줄까?</h2>
+    <p>주인에게 기기를 돌려주고 원래 친구첩을 열어 줘. 빌려서 한 놀이는 사라져.</p>
+    <p role="alert" id="return-error" hidden>아직 돌려주지 못했어. 어른과 함께 이 창의 저장 설정을 확인해 줘.</p>
+    <form method="dialog"><button autofocus>더 놀기</button><button id="owner-book" type="button">원래 친구첩 열기</button></form>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,10 @@
+[
+  {"name": "아침 개방 · 저녁 폐쇄", "request": {"rules": "flow-bridge-v1", "seed": 0, "strict": true, "choices": [true, false]}, "expected": {"total": 46, "won": true, "rounds": [{"vehicles": 3, "open": true, "total": 18}, {"vehicles": 4, "open": false, "total": 28}]}},
+  {"name": "아침 폐쇄 · 저녁 폐쇄", "request": {"rules": "flow-bridge-v1", "seed": 0, "strict": true, "choices": [false, false]}, "expected": {"total": 48, "won": false, "rounds": [{"vehicles": 3, "open": false, "total": 20}, {"vehicles": 4, "open": false, "total": 28}]}},
+  {"name": "아침 폐쇄 · 저녁 개방", "request": {"rules": "flow-bridge-v1", "seed": 0, "strict": true, "choices": [false, true]}, "expected": {"total": 52, "won": false, "rounds": [{"vehicles": 3, "open": false, "total": 20}, {"vehicles": 4, "open": true, "total": 32}]}},
+  {"name": "아침 개방 · 저녁 개방", "request": {"rules": "flow-bridge-v1", "seed": 0, "strict": true, "choices": [true, true]}, "expected": {"total": 50, "won": false, "rounds": [{"vehicles": 3, "open": true, "total": 18}, {"vehicles": 4, "open": true, "total": 32}]}},
+  {"name": "rules 거부", "request": {"rules": "unknown", "seed": 0, "strict": true, "choices": [true, false]}, "reject": true},
+  {"name": "seed 거부", "request": {"rules": "flow-bridge-v1", "seed": 1, "strict": true, "choices": [true, false]}, "reject": true},
+  {"name": "strict 거부", "request": {"rules": "flow-bridge-v1", "seed": 0, "strict": false, "choices": [true, false]}, "reject": true},
+  {"name": "choices 거부", "request": {"rules": "flow-bridge-v1", "seed": 0, "strict": true, "choices": [true]}, "reject": true}
+]

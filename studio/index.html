@@ -1,0 +1,145 @@
+<!doctype html>
+<!--
+파일명: index.html
+경로: studio/index.html
+목적: 규칙 프로젝트의 입력과 상태 재생을 위한 공통 작업 화면
+작성자: AI전략팀
+작성일: 2026-12-26
+수정일: 2026-12-26
+-->
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>LUDUS Studio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span>LUDUS <span class="brand-divider">/</span> Studio</span>
+    </div>
+    <div class="runtime">
+      <span class="local-label">로컬 시뮬레이션</span>
+      <span id="engine-status" class="badge" data-state="loading" role="status">엔진 준비 중</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="project-title">
+      <div>
+        <div class="eyebrow">SIMULATION WORKBENCH</div>
+        <h1 id="project-title">퍼즐 실험실</h1>
+        <p>입력을 편집하고, 매 단계의 상태를 관찰하고, 같은 조건에서 결과를 확인하세요.</p>
+      </div>
+      <div class="project-meta">
+        <span id="project-id" class="project-id">—</span>
+        <code id="project-rules">—</code>
+      </div>
+    </section>
+
+    <details id="content-panel" class="content-panel" hidden>
+      <summary>프로젝트 자료</summary>
+      <div id="project-content"></div>
+    </details>
+
+    <div class="workspace">
+      <section class="panel input-panel" aria-labelledby="input-heading">
+        <header class="panel-header">
+          <div>
+            <h2 id="input-heading">실험 입력</h2>
+            <p>규칙과 선택을 JSON으로 편집하세요.</p>
+          </div>
+          <button id="format" class="quiet-button" type="button">정리</button>
+        </header>
+        <div class="input-body">
+          <label for="preset">테스트 케이스</label>
+          <select id="preset"><option value="custom">직접 입력</option></select>
+          <p id="preset-description" class="hint">직접 작성한 입력을 실행할 수 있습니다.</p>
+          <div class="editor">
+            <div class="editor-bar">
+              <label for="request">request.json</label>
+              <span id="input-size">0 B</span>
+            </div>
+            <textarea id="request" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="시뮬레이션 입력 JSON"></textarea>
+          </div>
+          <div class="action-row">
+            <button type="button" id="run" class="primary" disabled><span aria-hidden="true">▶</span> 실행</button>
+            <button type="button" id="reset" class="secondary">입력 초기화</button>
+          </div>
+          <div id="error" class="message error" role="alert" hidden></div>
+        </div>
+      </section>
+
+      <section class="panel output-panel" aria-labelledby="output-heading">
+        <header class="panel-header">
+          <div>
+            <h2 id="output-heading">상태 리플레이</h2>
+            <p>엔진이 반환한 상태를 순서대로 확인하세요.</p>
+          </div>
+          <span id="run-status" class="badge" data-state="idle" role="status">실행 대기</span>
+        </header>
+        <div class="output-body">
+          <div id="result-overview" class="result-overview" hidden></div>
+          <div class="timeline">
+            <div class="timeline-heading">
+              <strong id="frame-title">실험을 실행하세요</strong>
+              <span id="step-counter">0 / 0</span>
+            </div>
+            <label class="sr-only" for="timeline-range">리플레이 단계</label>
+            <input type="range" id="timeline-range" min="0" max="0" value="0" disabled>
+            <div class="transport" aria-label="리플레이 이동">
+              <button id="rewind" class="secondary" type="button" disabled aria-label="처음 단계">처음</button>
+              <button id="previous" class="secondary" type="button" disabled aria-label="이전 단계">‹ 이전</button>
+              <button id="next" class="secondary" type="button" disabled aria-label="다음 단계">다음 ›</button>
+              <button id="finish" class="secondary" type="button" disabled aria-label="마지막 단계">끝</button>
+            </div>
+          </div>
+          <div id="frame-empty" class="empty-state">
+            <div class="empty-icon" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            <strong>아직 기록이 없습니다</strong>
+            <p>입력 JSON을 실행하면 시뮬레이션 상태가 여기에 표시됩니다.</p>
+          </div>
+          <div id="frame-values" class="frame-values" hidden></div>
+          <details id="frame-json" class="frame-json" hidden>
+            <summary>현재 상태 JSON</summary>
+            <pre id="step-state"></pre>
+          </details>
+          <div class="verification">
+            <div>
+              <div class="verification-title">결과 확인</div>
+              <div id="case-status" class="hint" data-state="idle" role="status">예상 결과 확인 대기</div>
+              <div id="verification-status" class="hint" data-state="idle" role="status">동일 입력 재실행 대기</div>
+            </div>
+            <button id="verify" class="secondary" type="button" disabled>리플레이 비교</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel raw-panel" aria-labelledby="raw-heading">
+      <header class="panel-header">
+        <div>
+          <h2 id="raw-heading">전체 응답</h2>
+          <p>원본 응답의 모든 필드와 리플레이 기록을 확인합니다.</p>
+        </div>
+        <div class="raw-actions">
+          <span id="output-size" class="hint">—</span>
+          <button id="save-case" class="secondary" type="button" disabled>검증 사례 저장 ↓</button>
+          <button id="export" class="secondary" type="button" disabled>응답 저장 ↓</button>
+        </div>
+      </header>
+      <pre id="response">실행 결과가 여기에 표시됩니다.</pre>
+    </section>
+  </main>
+
+  <footer>
+    <span>LUDUS Studio</span>
+    <span>WASM · JSON · Replay</span>
+  </footer>
+  <script type="application/json" id="project">{}</script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

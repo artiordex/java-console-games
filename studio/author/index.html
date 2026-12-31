@@ -1,0 +1,25 @@
+<!doctype html>
+<!--
+파일명: index.html
+경로: studio/author/index.html
+목적: 공통 학습 자료와 맵 편집, 실행과 진도 확인을 연결함
+작성자: AI전략팀
+작성일: 2026-12-26
+수정일: 2026-12-26
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LUDUS Studio · 학습 게임 제작실</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" aria-busy="true"><p class="loading">학습 규칙을 준비하고 있어요…</p></div>
+<dialog id="dialog"></dialog>
+<div id="toast" role="status" hidden></div>
+<input id="upload" type="file" accept="application/json,.json" hidden>
+<script type="application/json" id="project">{}</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

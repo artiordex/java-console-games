@@ -1,0 +1,183 @@
+<!doctype html>
+<!--
+파일명: index.html
+경로: studio/motion/index.html
+목적: 일차원 가속과 관성 운동의 실험 화면 제공
+작성자: AI전략팀
+작성일: 2026-12-26
+수정일: 2026-12-26
+-->
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>LUDUS Motion</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span id="brand-logo" aria-hidden="true"></span>
+      <span><b>LUDUS</b> <span class="brand-divider">Studio</span></span>
+    </div>
+    <div class="header-title"><h1 id="project-title">운동 실험실</h1><span>Physics Lab</span></div>
+    <div class="runtime">
+      <span id="saved-status" class="saved-status">로컬 실험</span>
+      <span id="engine-status" class="badge" data-state="loading" role="status">엔진 준비 중</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="workspace">
+      <section class="panel experiment" aria-labelledby="experiment-heading">
+        <header class="panel-header scene-header">
+          <div>
+            <h2 id="experiment-heading">로버 도킹 실험</h2>
+            <p>가속과 관성을 이용해 목표 위치에서 정확히 정지하세요.</p>
+          </div>
+          <span id="result-status" class="badge" data-state="idle" role="status">실험 대기</span>
+        </header>
+        <div class="metrics">
+          <div class="metric position-metric"><span>위치</span><strong id="position">—</strong><small id="target-position">목표 —</small></div>
+          <div class="metric velocity-metric"><span>속도</span><strong id="velocity">—</strong><small>칸 / 틱</small></div>
+          <div class="metric fuel-metric"><span>연료</span><strong id="fuel">—</strong><div class="meter"><i id="fuel-bar"></i></div></div>
+          <div class="metric time-metric"><span>정지까지 최소</span><strong id="remaining">—</strong><small>틱</small></div>
+        </div>
+        <div class="track-panel">
+          <div class="scene-overlay">
+            <span class="scene-tag"><i></i> LIVE SIMULATION <span id="scene-tick">T+00</span></span>
+            <span class="scene-direction" id="motion-direction">정지</span>
+          </div>
+          <div id="track-scroll" class="track-scroll">
+            <div id="track" class="track" role="img" aria-label="운동 트랙"></div>
+          </div>
+          <div class="track-caption">
+            <span><i class="legend-cart"></i> 로버</span>
+            <span><i class="legend-goal"></i> 목표</span>
+            <span><i class="legend-visited"></i> 이동 기록</span>
+            <span id="move-counter">0 / 64틱</span>
+          </div>
+          <div id="track-overview" class="track-overview" aria-label="전체 트랙">
+            <span id="overview-label">전체 트랙</span>
+            <div class="overview-line"><i id="overview-target"></i><i id="overview-current"></i></div>
+            <span class="overview-scroll">좌우 이동 ↔</span>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="actions-heading">
+            <h3>조작</h3>
+            <span>가속 → 속도 갱신 → 위치 갱신</span>
+          </div>
+          <div class="actions">
+            <button id="left" class="action" type="button" data-action="left" disabled>
+              <span class="action-symbol" aria-hidden="true">←</span><span class="action-title"><strong>왼쪽 가속</strong><small class="action-cost">a = −1 · 연료 1</small><small id="preview-left" class="action-preview">—</small></span><kbd>A</kbd>
+            </button>
+            <button id="coast" class="action" type="button" data-action="coast" disabled>
+              <span class="action-symbol" aria-hidden="true">━</span><span class="action-title"><strong>관성 이동</strong><small class="action-cost">a = 0 · 연료 0</small><small id="preview-coast" class="action-preview">—</small></span><kbd>S</kbd>
+            </button>
+            <button id="right" class="action" type="button" data-action="right" disabled>
+              <span class="action-symbol" aria-hidden="true">→</span><span class="action-title"><strong>오른쪽 가속</strong><small class="action-cost">a = +1 · 연료 1</small><small id="preview-right" class="action-preview">—</small></span><kbd>D</kbd>
+            </button>
+          </div>
+          <div class="feedback-row">
+            <p id="feedback" class="feedback" role="status">실험 조건을 불러오는 중입니다.</p>
+            <div class="experiment-tools">
+              <button id="hint" class="secondary hint-button" type="button" disabled><span aria-hidden="true">◇</span> 힌트</button>
+              <button id="undo" class="secondary" type="button" disabled><span aria-hidden="true">↶</span> 취소</button>
+              <button id="restart" class="secondary" type="button" disabled><span aria-hidden="true">↻</span> 다시 시작</button>
+            </div>
+          </div>
+          <div id="error" class="error" role="alert" hidden></div>
+        </div>
+      </section>
+
+      <aside class="panel settings" aria-labelledby="settings-heading">
+        <header class="panel-header">
+          <div><h2 id="settings-heading">실험 설정</h2><p>조건을 바꾸어 도킹 전략을 실험하세요.</p></div>
+          <button id="reset-params" type="button" class="quiet" disabled>초기값</button>
+        </header>
+        <div class="presets">
+          <h3>프리셋</h3>
+          <button id="preset-easy" type="button" class="preset" disabled>
+            <span class="preset-symbol easy" aria-hidden="true">Ⅰ</span><span><strong>단거리 도킹</strong><small>짧은 경로 · 가속과 감속</small></span><span class="difficulty easy">입문</span>
+          </button>
+          <button id="preset-default" type="button" class="preset" disabled>
+            <span class="preset-symbol standard" aria-hidden="true">Ⅱ</span><span><strong>기본 실험</strong><small>속도 제한 · 연료 제약</small></span><span class="difficulty standard">표준</span>
+          </button>
+          <button id="preset-hard" type="button" class="preset" disabled>
+            <span class="preset-symbol hard" aria-hidden="true">Ⅲ</span><span><strong>역방향 귀환</strong><small>초기 관성 · 방향 전환</small></span><span class="difficulty hard">도전</span>
+          </button>
+        </div>
+        <form id="settings-form" class="settings-body">
+          <div class="settings-heading"><h3>직접 설정</h3><span>정수 단위</span></div>
+          <div class="field"><label for="length">트랙 길이 <small>3–31</small></label><input id="length" name="length" type="number" min="3" max="31" step="1" required></div>
+          <div class="field-pair">
+            <div><label for="start">출발 위치</label><input id="start" name="start" type="number" min="0" step="1" required></div>
+            <div><label for="target">목표 위치</label><input id="target" name="target" type="number" min="0" step="1" required></div>
+          </div>
+          <div class="field-pair">
+            <div><label for="velocity-input">초기 속도</label><input id="velocity-input" name="velocity" type="number" step="1" required></div>
+            <div><label for="max-speed">최대 속도</label><input id="max-speed" name="maxSpeed" type="number" min="1" max="4" step="1" required></div>
+          </div>
+          <div class="field"><label for="fuel-input">초기 연료 <small>0–16</small></label><input id="fuel-input" name="fuel" type="number" min="0" max="16" step="1" required></div>
+          <button id="apply" class="primary" type="submit" disabled>조건 적용 · 새 실험 <span aria-hidden="true">→</span></button>
+          <p id="settings-note" class="note" role="status">트랙 좌표는 0부터 시작합니다.</p>
+        </form>
+        <div class="rules">
+          <h3>운동 모델</h3>
+          <div class="formula"><code>v′ = v + a</code><span>속도 갱신</span></div>
+          <div class="formula"><code>x′ = x + v′</code><span>위치 갱신</span></div>
+          <p>목표 좌표에서 속도 0이 되면 도킹에 성공합니다.</p>
+        </div>
+      </aside>
+
+      <section class="panel replay" aria-labelledby="replay-heading">
+        <header class="panel-header">
+          <div><h2 id="replay-heading">운동 기록</h2><p>실제 위치·속도 변화와 선택 이력을 확인하세요.</p></div>
+          <button id="verify" class="secondary" type="button" disabled>리플레이 비교</button>
+        </header>
+        <div class="replay-body">
+          <div class="charts">
+            <div class="chart"><div class="chart-heading"><span><i class="series-position"></i> 위치 <small>칸</small></span><span class="reference">--- 목표</span></div><div id="position-chart" class="chart-plot" aria-label="위치 그래프"></div></div>
+            <div class="chart"><div class="chart-heading"><span><i class="series-velocity"></i> 속도 <small>칸/틱</small></span><span class="reference">--- 정지</span></div><div id="velocity-chart" class="chart-plot" aria-label="속도 그래프"></div></div>
+          </div>
+          <div class="timeline">
+            <div class="timeline-head"><strong id="frame-title">초기 상태</strong><span id="step-counter">0 / 0</span></div>
+            <label class="sr-only" for="timeline-range">리플레이 단계</label>
+            <input type="range" id="timeline-range" min="0" max="0" value="0" disabled>
+            <div class="transport">
+              <button id="rewind" class="secondary" type="button" disabled aria-label="처음">⏮</button>
+              <button id="previous" class="secondary" type="button" disabled aria-label="이전">‹</button>
+              <button id="play-replay" class="secondary" type="button" disabled>▶ 재생</button>
+              <button id="next" class="secondary" type="button" disabled aria-label="다음">›</button>
+              <button id="finish" class="secondary" type="button" disabled aria-label="끝">⏭</button>
+              <button id="branch" class="secondary branch" type="button" disabled>이 단계부터 재실험</button>
+              <span id="verification-status" class="note" data-state="idle" role="status">동일 입력 재실행 대기</span>
+            </div>
+          </div>
+          <details class="history-details">
+            <summary>틱별 상세 기록</summary>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th scope="col">틱</th><th scope="col">행동</th><th scope="col">위치</th><th scope="col">속도</th><th scope="col">연료</th><th scope="col">남은 이동</th></tr></thead>
+                <tbody id="history-body"></tbody>
+              </table>
+            </div>
+          </details>
+          <details class="raw">
+            <summary>요청 및 응답 JSON</summary>
+            <div class="raw-grid">
+              <div><h3>request.json</h3><pre id="request-json">—</pre></div>
+              <div><h3>response.json</h3><pre id="response-json">—</pre></div>
+            </div>
+          </details>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer><span>LUDUS Studio · Motion</span><span>motion-v1 · WASM · 64틱</span></footer>
+  <script type="application/json" id="project">{}</script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

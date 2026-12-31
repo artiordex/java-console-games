@@ -1,0 +1,170 @@
+<!doctype html>
+<!--
+=============================================================================
+파일명: index.html
+경로: games/flow/web/index.html
+목적: FLOW의 도로 선택과 replay 상태를 시각화함
+작성자: AI전략팀
+작성일: 2026-12-26
+수정일: 2026-12-26
+=============================================================================
+-->
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FLOW · LUDUS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><span class="brand-icon" aria-hidden="true">L</span> LUDUS <span class="brand-divider">/</span> FLOW</div>
+    <div class="engine" id="engine-status" data-state="loading" role="status">WASM 준비 중</div>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="game-title">
+      <div>
+        <p class="eyebrow">교통 최적화</p>
+        <h1 id="game-title">다리를 열면 더 빨라질까?</h1>
+        <p class="intro-copy">아침과 저녁에 다리를 열지 결정하고, 차량 7대의 총 이동 시간을 줄여 보세요.</p>
+      </div>
+      <div class="mission">
+        <span>목표 총 이동 시간</span>
+        <strong>46<span>분 이하</span></strong>
+      </div>
+    </section>
+
+    <section class="choices" aria-label="다리 상태 선택">
+      <fieldset>
+        <legend>아침 <span>차량 3대</span></legend>
+        <div class="switch">
+          <input type="radio" id="morning-open" name="morning" value="true">
+          <label for="morning-open">다리 개방</label>
+          <input type="radio" id="morning-closed" name="morning" value="false" checked>
+          <label for="morning-closed">다리 폐쇄</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>저녁 <span>차량 4대</span></legend>
+        <div class="switch">
+          <input type="radio" id="evening-open" name="evening" value="true">
+          <label for="evening-open">다리 개방</label>
+          <input type="radio" id="evening-closed" name="evening" value="false" checked>
+          <label for="evening-closed">다리 폐쇄</label>
+        </div>
+      </fieldset>
+      <button id="start" class="primary" type="button" disabled>시뮬레이션 시작</button>
+    </section>
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <div class="workspace">
+      <section class="panel board" aria-labelledby="round-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">도로 지도</p>
+            <h2 id="round-title">아침 교통</h2>
+          </div>
+          <div id="tick-counter" class="tick">차량 0 / 3</div>
+        </div>
+        <div class="map">
+          <svg id="road-map" viewBox="0 0 560 316" role="img" aria-labelledby="map-title map-desc">
+            <title id="map-title">일방향 도로와 연결 다리</title>
+            <desc id="map-desc">출발지 S에서 목적지 T까지 위쪽과 아래쪽 길을 이용할 수 있습니다.</desc>
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/>
+              </marker>
+            </defs>
+            <g class="roads">
+              <path id="edge-sa" class="road" d="M 83 145 L 258 59" marker-end="url(#arrow)"/>
+              <path id="edge-at" class="road" d="M 301 59 L 477 144" marker-end="url(#arrow)"/>
+              <path id="edge-sb" class="road" d="M 83 171 L 258 257" marker-end="url(#arrow)"/>
+              <path id="edge-bt" class="road" d="M 301 257 L 477 171" marker-end="url(#arrow)"/>
+              <path id="edge-ab" class="road bridge closed" d="M 280 75 L 280 240" marker-end="url(#arrow)"/>
+            </g>
+            <g class="edge-label">
+              <rect x="128" y="67" width="84" height="39" rx="9"/>
+              <text x="170" y="83" class="label-small">혼잡 구간 x</text>
+              <text id="traffic-x" x="170" y="98">0대 · 0분</text>
+              <rect x="358" y="76" width="65" height="24" rx="8"/>
+              <text x="390" y="92">5분</text>
+              <rect x="137" y="215" width="65" height="24" rx="8"/>
+              <text x="169" y="231">5분</text>
+              <rect x="348" y="208" width="84" height="39" rx="9"/>
+              <text x="390" y="224" class="label-small">혼잡 구간 y</text>
+              <text id="traffic-y" x="390" y="239">0대 · 0분</text>
+              <rect x="296" y="140" width="77" height="33" rx="8"/>
+              <text id="bridge-label" x="334" y="161">다리 폐쇄</text>
+            </g>
+            <g class="node">
+              <circle cx="59" cy="158" r="25"/>
+              <text x="59" y="165">S</text>
+              <text class="node-caption" x="59" y="199">출발</text>
+              <circle cx="280" cy="49" r="23"/>
+              <text x="280" y="56">A</text>
+              <circle cx="280" cy="267" r="23"/>
+              <text x="280" y="274">B</text>
+              <circle cx="501" cy="158" r="25"/>
+              <text x="501" y="165">T</text>
+              <text class="node-caption" x="501" y="199">도착</text>
+            </g>
+          </svg>
+          <div class="map-key">
+            <span><i class="line-sample selected"></i> 이번 차량의 선택</span>
+            <span><i class="line-sample"></i> 도로</span>
+          </div>
+        </div>
+
+        <div class="route-header">
+          <h3>예약 당시 예상 시간</h3>
+          <span id="route" aria-live="polite">예약 전</span>
+        </div>
+        <div class="costs" aria-label="후보 경로 예상 시간">
+          <div class="cost" id="cost-upper"><span>위쪽 길</span><strong>—</strong></div>
+          <div class="cost" id="cost-lower"><span>아래쪽 길</span><strong>—</strong></div>
+          <div class="cost" id="cost-bridge"><span>다리 지름길</span><strong>닫힘</strong></div>
+        </div>
+
+        <div class="controls" aria-label="리플레이 조작">
+          <button id="rewind" type="button" disabled>처음</button>
+          <button id="previous" type="button" disabled>이전</button>
+          <button id="next" class="primary" type="button" disabled>다음 차량</button>
+          <button id="finish" type="button" disabled>결과 보기</button>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="panel result" aria-labelledby="score-heading">
+          <p class="eyebrow">최종 정산</p>
+          <h2 id="score-heading">총 이동 시간</h2>
+          <div class="score"><strong id="score">—</strong><span>분</span></div>
+          <p id="result-status" class="result-status" data-result="pending" role="status">모든 차량의 예약을 완료하세요.</p>
+          <div class="round-totals">
+            <div><span>아침 <small id="morning-state">폐쇄</small></span><strong id="morning-total">—</strong></div>
+            <div><span>저녁 <small id="evening-state">폐쇄</small></span><strong id="evening-total">—</strong></div>
+          </div>
+        </section>
+        <section class="panel history" aria-labelledby="history-title">
+          <h2 id="history-title">차량별 기록</h2>
+          <p>예약 당시 예상 시간과 최종 이동 시간을 비교해 보세요.</p>
+          <table aria-label="현재 시간대 차량별 기록">
+            <thead>
+              <tr><th scope="col">차량</th><th scope="col">경로</th><th scope="col">예상</th><th scope="col">최종</th></tr>
+            </thead>
+            <tbody id="history-body">
+              <tr><td colspan="4" class="empty-row">예약된 차량이 없습니다.</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </aside>
+    </div>
+
+    <section class="rules" aria-labelledby="rules-title">
+      <h2 id="rules-title">어떻게 움직이나요?</h2>
+      <p>운전자는 자기 차량까지 포함한 예상 시간이 가장 짧은 길을 차례대로 예약합니다. 동점이면 위쪽 길, 아래쪽 길, 다리 순서로 고릅니다. 모두 예약을 끝낸 후 함께 출발하며, 최종 교통량으로 실제 시간을 계산합니다.</p>
+    </section>
+    <footer><span>LUDUS · FLOW</span><span>flow-bridge-v1 · seed 0 · strict</span></footer>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

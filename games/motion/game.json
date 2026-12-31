@@ -1,0 +1,14 @@
+{
+  "id": "motion",
+  "title": "운동 실험실",
+  "rules": "motion-v1",
+  "template": "motion",
+  "params": {
+    "length": 13,
+    "start": 1,
+    "target": 10,
+    "velocity": 0,
+    "maxSpeed": 3,
+    "fuel": 6
+  }
+}

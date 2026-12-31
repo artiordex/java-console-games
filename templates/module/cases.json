@@ -1,0 +1,22 @@
+[
+  {
+    "name": "순서대로 세 단계 실행",
+    "request": {"rules": "__ID__-v1", "strict": true, "seed": 0, "params": {"start": 3}, "choices": [2, -1, 4]},
+    "expected": {"initial": {"value": 3}, "ticks": [{"tick": 1, "state": {"value": 5}}, {"tick": 2, "state": {"value": 4}}, {"tick": 3, "state": {"value": 8}}], "finalState": {"value": 8}}
+  },
+  {
+    "name": "입력 없는 초기 상태",
+    "request": {"rules": "__ID__-v1", "strict": true, "seed": 7, "params": {"start": 0}, "choices": []},
+    "expected": {"ticks": [], "finalState": {"value": 0}}
+  },
+  {
+    "name": "음수 상태 거부",
+    "request": {"rules": "__ID__-v1", "strict": true, "seed": 0, "params": {"start": 0}, "choices": [-1]},
+    "reject": true
+  },
+  {
+    "name": "엄격 검사 비활성화 거부",
+    "request": {"rules": "__ID__-v1", "strict": false, "seed": 0, "params": {"start": 0}, "choices": []},
+    "reject": true
+  }
+]

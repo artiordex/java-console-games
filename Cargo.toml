@@ -1,0 +1,33 @@
+# 파일명: Cargo.toml
+# 경로: Cargo.toml
+# 목적: 선택한 프로젝트 규칙을 네이티브 라이브러리와 WebAssembly로 빌드함
+# 작성자: AI전략팀
+# 작성일: 2026-12-26
+# 수정일: 2026-12-26
+[package]
+name = "ludus-rules"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.86"
+license = "MIT"
+publish = false
+
+[lib]
+name = "toolkit_simulation"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+simulation_sdk = { package = "toolkit-simulation", version = "=0.1.0", path = ".sdk/toolkit-simulation-0.1.0" }
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+serde_json = "1"
+
+# Rust-only builds do not depend on Node or compiled Studio assets.
+[features]
+studio-tests = []
+
+[[test]]
+name = "physics_studio"
+path = "tests/physics_studio.rs"
+required-features = ["studio-tests"]

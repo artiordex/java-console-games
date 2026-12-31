@@ -1,0 +1,27 @@
+<!--
+파일명: index.html
+경로: studio/book/index.html
+목적: 게임북 서재, 독서 및 집필 화면을 제공함
+작성자: AI전략팀
+작성일: 2026-12-26
+수정일: 2026-12-26
+-->
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>게임북 서재 · LUDUS</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main id="spread"></main>
+  <dialog aria-labelledby="dialog-title">
+    <header class="dialog-head"><h2 id="dialog-title"></h2><button id="close" aria-label="닫기"></button></header>
+    <div id="inside"></div>
+  </dialog>
+  <div role="status" id="notice" hidden></div>
+</body>
+</html>
